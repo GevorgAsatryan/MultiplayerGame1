@@ -120,27 +120,6 @@ namespace Client
                 Console.WriteLine($"{message}");
 
             });
-           
-            //connection.On<string>("PairNotFound", async (message) =>
-            //{
-            //    Console.WriteLine($"{message}");
-
-            //    Console.WriteLine("Enter 1 to try again");
-            //    Console.WriteLine("Enter 2 to exit");
-
-            //    int answer = int.Parse(Console.ReadLine());
-                
-            //    switch(answer)
-            //    {
-            //        case 1:
-            //            hasPair = await connection.InvokeAsync<bool>("FindPair", user);
-            //            break;
-            //        case 2:
-            //            cancellationToken.Cancel();
-            //            break;
-            //    }
-            //});
-          
 
             Console.WriteLine("Connecting to server...");
             await connection.StartAsync();

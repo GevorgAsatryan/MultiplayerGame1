@@ -9,6 +9,7 @@
         public bool HasPair = false;
         public string ConnectionID { get; set; }
         public Player Pair { get; set; }
+        public bool IsQuestionActive { get; set; }
         public Player(string username)
         {
             Username = username;
