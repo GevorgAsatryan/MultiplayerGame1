@@ -22,7 +22,7 @@ The repository contains two server projects that implement the same game idea in
 6. If both players answer every question correctly, the higher score wins, and equal scores are a draw.
 7. If a player leaves during a game, their opponent wins. Players can press **Play again** to look for a new opponent.
 
-## How a duel works in Sever
+## How a duel works in Server
 
 1. Players join and are paired automatically.
 2. Each player gets their own random order of the questions and answers at their own pace. The question and its time limit come from the database.
