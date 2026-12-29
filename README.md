@@ -1,5 +1,3 @@
-[MultiplayerGame-README.md](https://github.com/user-attachments/files/36958404/MultiplayerGame-README.md)
-
 # Duel Quiz - real-time 1v1 multiplayer quiz
 
 A real-time two-player quiz game built with **ASP.NET Core**, **SignalR** and **Entity Framework Core**. Two players are matched automatically and answer questions from a SQL Server database. Answer wrong, or run out of time, and the duel is over.
