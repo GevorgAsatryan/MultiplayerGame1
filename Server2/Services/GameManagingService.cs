@@ -219,12 +219,53 @@ namespace Server2.Services
             return false;
         }
 
-        private async Task<List<Question>> GetQuestions()
+        private async Task<Question?> GetNewQuestion(string groupName)
         {
+            if (groupName == null)
+            {
+                return null;
+            }
+
+            if (!_groups.TryGetValue(groupName, out var group))
+            {
+                return null;
+            }
             using var scope = _scopeFactory.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<MultiplayerDbContext>();
 
-            return await context.Questions.AsNoTracking().Include(q => q.Options.OrderBy(o => o.Id)).OrderBy(q => q.Id).ToListAsync();
+            var answeredQuestionIds = group.AnsweredQuestions.Keys.ToList();
+
+
+            var question =  await context.Questions
+                .AsNoTracking()
+                .Where(q => !answeredQuestionIds.Contains(q.Id))
+                .Include(q => q.Options.OrderBy(o => o.Id))
+                .OrderBy(q => q.Id)
+                .FirstOrDefaultAsync();
+
+            if (question == null)
+            {
+                return null;
+            }
+
+            group.AnsweredQuestions.Add(question.Id, question);
+
+            return question;
+        }
+
+        private async Task<Question?> GetCurrentQuestion(string groupName)
+        {
+            if (groupName == null)
+            {
+                return null;
+            }
+
+            if (!_groups.TryGetValue(groupName, out var group))
+            {
+                return null;
+            }
+
+            return group.AnsweredQuestions.Values.Last();
         }
 
         public async Task<bool> RequestQuestion(string groupName)
@@ -239,36 +280,32 @@ namespace Server2.Services
                 return false;
             }
 
-            var questions = await GetQuestions();
+            var question = await GetNewQuestion(groupName);
 
             if (group.IsFinished || group.IsQuestionActive)
             {
                 return false;
             }
 
-            if (group.QuestionIndex >= questions.Count)
+            if (question == null)
             {
                 await FinishGameByScore(groupName);
                 return false;
             }
 
-            if (group.Player1.Answers.Count < questions.Count && group.Player2.Answers.Count < questions.Count)
+            int seconds = question.Time > 0 ? question.Time : Seconds;
+
+            group.Player1.CurrentQuestion = question.Id;
+            group.Player2.CurrentQuestion = question.Id;
+            group.QuestionIndex++;
+            group.IsQuestionActive = true;
+
+            StartTimer(groupName, seconds, async () =>
             {
-                var question = questions[group.QuestionIndex];
-                int seconds = question.Time > 0 ? question.Time : Seconds;
+                await CheckAnswer(groupName, question);
+            });
 
-                group.Player1.CurrentQuestion = question.Id;
-                group.Player2.CurrentQuestion = question.Id;
-                group.QuestionIndex++;
-                group.IsQuestionActive = true;
-
-                StartTimer(groupName, seconds, async () =>
-                {
-                    await CheckAnswer(groupName, question);
-                });
-
-                await _hubContext.Clients.Group(groupName).SendAsync("ShowQuestion", question.Text, question.Options.Select(o => o.Text).ToList(), seconds);
-            }
+            await _hubContext.Clients.Group(groupName).SendAsync("ShowQuestion", question.Text, question.Options.Select(o => o.Text).ToList(), seconds);
 
 
             return true;
@@ -297,8 +334,8 @@ namespace Server2.Services
                 return false;
             }
 
-            var questions = await GetQuestions();
-            var question = questions[group.QuestionIndex - 1];
+            var question = await GetCurrentQuestion(currentUser.GroupName);
+            
 
             lock (Lock)
             {
@@ -324,7 +361,7 @@ namespace Server2.Services
             return true;
         }
 
-        public async Task<bool> CheckAnswer(string groupName, Question question)
+        public async Task<bool> CheckAnswer(string groupName, Question? question)
         {
             if (groupName == null || question == null)
             {

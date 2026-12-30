@@ -7,7 +7,7 @@
         public Dictionary<int, string> Answers { get; set; }
         public int CurrentQuestion = 0;
         public bool HasPair = false;
-        public string ConnectionID { get; set; }
+        public string? ConnectionID { get; set; }
         public string? GroupName { get; set; }
         public bool HasFinished => IsLost || IsWon;
         public bool IsLost = false;
