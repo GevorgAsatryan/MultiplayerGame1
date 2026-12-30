@@ -89,7 +89,7 @@ namespace Sever
         }
 
 
-        public async Task<bool> FindPair(Player currentUser)
+        public async Task<bool> FindPair(Player? currentUser)
         {
             string? groupName = null;
 
